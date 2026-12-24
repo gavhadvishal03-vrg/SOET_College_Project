@@ -1,0 +1,12 @@
+.git
+.gitignore
+.gitattributes
+.env
+.vscode
+tests
+*.bat
+*.sh
+!docker/entrypoint.sh
+render.yaml
+Dockerfile
+.dockerignore

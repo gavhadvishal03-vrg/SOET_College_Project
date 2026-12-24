@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: soet-college-portal
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /api/seats.php
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: USE_EMBEDDED_DB
+        value: "true"
+      - key: DB_HOST
+        value: 127.0.0.1
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: soet_college
+      - key: DB_USER
+        value: root
+      - key: DB_CHARSET
+        value: utf8mb4
+      - key: DEV_MASTER_PASSWORD
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
