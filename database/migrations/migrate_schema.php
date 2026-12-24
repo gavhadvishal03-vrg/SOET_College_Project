@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 try {
-    $pdo = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET, DB_USER, DB_PASS);
+    $pdo = Database::getInstance()->getConnection();
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     echo "Starting schema migration...\n";
@@ -54,6 +54,24 @@ try {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     echo "- homepage_activities table checked/created\n";
 
+    // 3b. Create documents table
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `documents` (
+        `id` int(11) NOT NULL AUTO_INCREMENT,
+        `title` varchar(255) NOT NULL,
+        `description` text DEFAULT NULL,
+        `category` varchar(50) NOT NULL DEFAULT 'brochure',
+        `academic_year` varchar(50) DEFAULT 'AY 2026-27',
+        `file_path` varchar(255) NOT NULL,
+        `file_size` varchar(50) DEFAULT NULL,
+        `download_count` int(11) NOT NULL DEFAULT 0,
+        `sort_order` int(11) NOT NULL DEFAULT 0,
+        `is_featured` tinyint(1) NOT NULL DEFAULT 0,
+        `is_active` tinyint(1) NOT NULL DEFAULT 1,
+        `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+        PRIMARY KEY (`id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    echo "- documents table checked/created\n";
+
     // Helper to add column if it doesn't exist
     $addColumnIfNotExists = function($table, $column, $definition) use ($pdo) {
         $cols = $pdo->query("SHOW COLUMNS FROM `{$table}` LIKE '{$column}'")->fetchAll();
@@ -72,6 +90,13 @@ try {
     $addColumnIfNotExists('departments', 'sort_order', "int(11) DEFAULT 0");
 
     // 5. Enhance courses table
+    $addColumnIfNotExists('courses', 'program_type', "varchar(50) DEFAULT 'regular'");
+    $addColumnIfNotExists('courses', 'duration', "varchar(100) DEFAULT NULL");
+    $addColumnIfNotExists('courses', 'intake', "int(11) DEFAULT 30");
+    $addColumnIfNotExists('courses', 'eligibility', "text DEFAULT NULL");
+    $addColumnIfNotExists('courses', 'core_courses', "text DEFAULT NULL");
+    $addColumnIfNotExists('courses', 'career_opportunities', "text DEFAULT NULL");
+    $addColumnIfNotExists('courses', 'brochure_document', "varchar(255) DEFAULT NULL");
     $addColumnIfNotExists('courses', 'sort_order', "int(11) DEFAULT 0");
     $addColumnIfNotExists('courses', 'curriculum_overview', "text DEFAULT NULL");
     $addColumnIfNotExists('courses', 'admission_info', "text DEFAULT NULL");
@@ -87,6 +112,7 @@ try {
     $addColumnIfNotExists('events', 'sort_order', "int(11) DEFAULT 0");
 
     // 8. Enhance gallery table
+    $addColumnIfNotExists('gallery', 'description', "text DEFAULT NULL");
     $addColumnIfNotExists('gallery', 'is_featured', "tinyint(1) DEFAULT 0");
     $addColumnIfNotExists('gallery', 'sort_order', "int(11) DEFAULT 0");
 
@@ -94,6 +120,7 @@ try {
     $addColumnIfNotExists('documents', 'sort_order', "int(11) DEFAULT 0");
 
     // 10. Enhance placements table
+    $addColumnIfNotExists('placements', 'batch', "varchar(50) DEFAULT '2026 Batch'");
     $addColumnIfNotExists('placements', 'sort_order', "int(11) DEFAULT 0");
 
     // 11. Seed default facilities if empty

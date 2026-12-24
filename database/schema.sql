@@ -611,12 +611,18 @@ DROP TABLE IF EXISTS `courses`;
 CREATE TABLE `courses` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `department_id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `code` varchar(20) NOT NULL,
+  `program_type` varchar(50) DEFAULT 'regular',
+  `name` varchar(255) NOT NULL,
+  `code` varchar(100) NOT NULL,
   `description` text DEFAULT NULL,
+  `core_courses` text DEFAULT NULL,
+  `career_opportunities` text DEFAULT NULL,
+  `eligibility` text DEFAULT NULL,
   `image_path` varchar(255) DEFAULT NULL,
+  `duration` varchar(100) DEFAULT NULL,
   `duration_years` int(11) DEFAULT 4,
   `semester_count` int(11) DEFAULT 8,
+  `intake` int(11) DEFAULT 30,
   `intake_capacity` int(11) DEFAULT 60,
   `filled_seats` int(11) NOT NULL DEFAULT 0,
   `admission_status` enum('OPEN','CLOSED','PAUSED') NOT NULL DEFAULT 'OPEN',
@@ -628,6 +634,10 @@ CREATE TABLE `courses` (
   `syllabus_pdf_year_2` varchar(255) DEFAULT NULL,
   `syllabus_pdf_year_3` varchar(255) DEFAULT NULL,
   `syllabus_pdf_year_4` varchar(255) DEFAULT NULL,
+  `brochure_document` varchar(255) DEFAULT NULL,
+  `curriculum_overview` text DEFAULT NULL,
+  `admission_info` text DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
   `is_active` tinyint(1) DEFAULT 1,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -664,6 +674,12 @@ CREATE TABLE `departments` (
   `code` varchar(10) NOT NULL,
   `description` text DEFAULT NULL,
   `image_path` varchar(255) DEFAULT NULL,
+  `hod_name` varchar(100) DEFAULT NULL,
+  `hod_designation` varchar(150) DEFAULT NULL,
+  `contact_email` varchar(100) DEFAULT NULL,
+  `contact_phone` varchar(50) DEFAULT NULL,
+  `facilities_text` text DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -744,6 +760,8 @@ DROP TABLE IF EXISTS `events`;
 CREATE TABLE `events` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(150) NOT NULL,
+  `category` varchar(100) DEFAULT 'Technical',
+  `department_id` int(11) DEFAULT NULL,
   `description` text NOT NULL,
   `event_date` date NOT NULL,
   `event_time` time NOT NULL,
@@ -751,6 +769,8 @@ CREATE TABLE `events` (
   `organizer` varchar(100) NOT NULL,
   `image_path` varchar(255) DEFAULT NULL,
   `registration_required` tinyint(1) DEFAULT 0,
+  `is_featured` tinyint(1) DEFAULT 0,
+  `sort_order` int(11) DEFAULT 0,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -780,6 +800,8 @@ CREATE TABLE `faculty` (
   `phone` varchar(20) NOT NULL,
   `specialization` varchar(150) DEFAULT NULL,
   `experience_years` int(11) DEFAULT 0,
+  `bio` text DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
   `image_path` varchar(255) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -1075,6 +1097,9 @@ CREATE TABLE `gallery` (
   `title` varchar(100) NOT NULL,
   `image_path` varchar(255) NOT NULL,
   `category` varchar(50) DEFAULT 'Campus',
+  `description` text DEFAULT NULL,
+  `is_featured` tinyint(1) DEFAULT 0,
+  `sort_order` int(11) DEFAULT 0,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
@@ -1429,7 +1454,9 @@ CREATE TABLE `placements` (
   `company_name` varchar(100) NOT NULL,
   `package_lpa` decimal(5,2) NOT NULL,
   `placement_year` int(11) NOT NULL,
+  `batch` varchar(50) DEFAULT '2026 Batch',
   `student_image` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -1760,5 +1787,134 @@ INSERT INTO `visitors` (`id`, `ip_address`, `user_agent`, `page_views`, `last_pa
 INSERT INTO `visitors` (`id`, `ip_address`, `user_agent`, `page_views`, `last_page`, `visit_date`, `created_at`, `updated_at`) VALUES ('29', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36', '17', 'faculty.php', '2026-09-07', '2026-09-07 14:37:43', '2026-09-07 14:54:45');
 INSERT INTO `visitors` (`id`, `ip_address`, `user_agent`, `page_views`, `last_page`, `visit_date`, `created_at`, `updated_at`) VALUES ('30', '0.0.0.0', '', '2', 'index.php', '2026-09-07', '2026-09-07 14:38:19', '2026-09-07 14:47:55');
 INSERT INTO `visitors` (`id`, `ip_address`, `user_agent`, `page_views`, `last_page`, `visit_date`, `created_at`, `updated_at`) VALUES ('31', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', '12', 'placements.php', '2026-09-16', '2026-09-16 15:16:14', '2026-09-16 15:29:31');
+
+-- ========================================================
+-- Table: documents
+-- Purpose: Official downloadable brochures, leaflets, and curriculum booklets.
+-- ========================================================
+DROP TABLE IF EXISTS `documents`;
+CREATE TABLE `documents` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category` varchar(50) NOT NULL DEFAULT 'brochure',
+  `academic_year` varchar(50) DEFAULT 'AY 2026-27',
+  `file_path` varchar(255) NOT NULL,
+  `file_size` varchar(50) DEFAULT NULL,
+  `download_count` int(11) NOT NULL DEFAULT 0,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_featured` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `documents` (`id`, `title`, `description`, `category`, `academic_year`, `file_path`, `file_size`, `download_count`, `sort_order`, `is_featured`, `is_active`) VALUES
+  (1,'SOET Admission Brochure 2026-27','Comprehensive institutional brochure covering 4-Year B.Tech, 6-Year Integrated B.Tech, Diploma programs, facilities & recruiters.','brochure','AY 2026-27','docs/brochures/SOET_Admission_Brochure_2026-27.pdf','28.6 MB',0,1,1,1),
+  (2,'SOET Official Information Leaflet 2026-27','Quick-reference leaflet detailing eligibility criteria, approved intake, campus highlights, and admission procedure.','leaflet','AY 2026-27','docs/brochures/SOET_Official_Leaflet_2026-27.pdf','1.5 MB',0,2,1,1),
+  (3,'B.Tech CSE (Cyber Security) Curriculum Booklet','NEP 2020 aligned curriculum booklet for B.Tech Computer Science and Engineering (Cyber Security).','curriculum','AY 2026-27','docs/booklets/BTech_CSE_Cybersecurity_Curriculum_Booklet.pdf','2 MB',0,3,0,1),
+  (4,'B.Tech Electronics (VLSI Design) Booklet','Program specification and curriculum booklet for B.Tech Electronics Engineering (VLSI Design & Technology).','curriculum','AY 2026-27','docs/booklets/BTech_Electronics_VLSI_Design_Booklet.pdf','3.5 MB',0,4,0,1),
+  (5,'B.Tech Integrated CSE (Data Science) Booklet','6-Year Integrated B.Tech CSE (Data Science) curriculum and course structure booklet.','curriculum','AY 2026-27','docs/booklets/BTech_Integrated_CSE_Data_Science_Booklet.pdf','3.2 MB',0,5,0,1),
+  (6,'B.Tech Integrated CSE (ICBT) Booklet','6-Year Integrated B.Tech CSE (IoT, Cyber Security & Blockchain Technology) curriculum booklet.','curriculum','AY 2026-27','docs/booklets/BTech_Integrated_CSE_ICBT_Booklet.pdf','3.2 MB',0,6,0,1),
+  (7,'B.Tech Integrated Common Curriculum Booklet','Common foundational curriculum booklet for 6-Year Integrated B.Tech programs after SSC.','curriculum','AY 2026-27','docs/booklets/BTech_Integrated_Common_Curriculum_Booklet.pdf','1.2 MB',0,7,0,1);
+
+-- ========================================================
+-- Table: facilities
+-- Purpose: Campus laboratories, incubation centers, and infrastructure highlights.
+-- ========================================================
+DROP TABLE IF EXISTS `facilities`;
+CREATE TABLE `facilities` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(150) NOT NULL,
+  `category` varchar(100) DEFAULT 'Laboratory',
+  `description` text NOT NULL,
+  `icon` varchar(50) DEFAULT 'fa-solid fa-microchip',
+  `image_path` varchar(255) DEFAULT NULL,
+  `features` text DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `facilities` (`id`, `title`, `category`, `description`, `icon`, `image_path`, `features`, `sort_order`, `is_active`) VALUES
+  (1,'Industrial Robotics Lab','Advanced Laboratory','Equipped with industrial robotic arms, automated kinematics rigs, and computer vision systems where students build and program intelligent machines.','fa-solid fa-robot','event_robotics_training.jpg','Industrial Robotic Arms\nKinematics & ROS Programming\nComputer Vision Systems\nAutomated Shopfloor Rig',1,1),
+  (2,'Electric Vehicle (EV) Lab','Clean Mobility & Power','Dedicated to exploring sustainable mobility, battery management systems (BMS), motor control drives, and next-generation green transportation.','fa-solid fa-car-battery','soet_future_tech_banner.jpg','Battery Management Systems (BMS)\nMotor Control Drives\nGreen Energy Powertrains\nEV Prototyping Bench',2,1),
+  (3,'Mechatronics & Industry 4.0','Smart Automation','State-of-the-art PLC, SCADA, HMI, smart sensors, and cyber-physical systems designed for prototyping automated Industry 4.0 smart factory solutions.','fa-solid fa-gears','soet_campus_aerial.jpg','PLC & SCADA Controllers\nHMI Interface Programming\nSmart Sensor Networks\nCyber-Physical Automation',3,1),
+  (4,'Innovation & Incubation Center','Startup & R&D Hub','The IIRC provides seed mentorship, patent guidance, and prototyping workspace for students building drones, IoT platforms, and commercial startups.','fa-solid fa-lightbulb','event_supernova_group.jpg','Seed Funding & Mentorship\nPatent & IPR Filing Cell\nRapid Prototyping Workshop\nStartup Co-working Space',4,1),
+  (5,'Smart Classrooms & Library','Academic Infrastructure','Air-conditioned interactive smart lecture halls, central library with 45,000+ volumes, IEEE digital subscriptions, and high-speed campus Wi-Fi.','fa-solid fa-chalkboard-user','gallery_6a830097c02b9_1786970263.jpg','Interactive Smart Boards\n45,000+ Volumes & Journals\nIEEE & ScienceDirect Digital Access\nCampus-wide Fiber Wi-Fi',5,1),
+  (6,'Holistic Campus & Hostels','Student Living & Sports','Separate modern residential hostels for boys and girls, Olympic-standard sports grounds, fitness gymnasium, and vibrant student cultural forums.','fa-solid fa-futbol','activity_sports_team.jpg','Separate Secure Hostels\nOlympic Size Sports Ground\nFitness Gym & Cafeteria\nCultural & Drama Amphitheater',6,1);
+
+-- ========================================================
+-- Table: homepage_activities
+-- Purpose: Student activity and tech conclave cards displayed on the homepage.
+-- ========================================================
+DROP TABLE IF EXISTS `homepage_activities`;
+CREATE TABLE `homepage_activities` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(150) NOT NULL,
+  `badge` varchar(100) DEFAULT 'Conclave',
+  `year_or_tag` varchar(50) DEFAULT '2026',
+  `description` text NOT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `homepage_activities` (`id`, `title`, `badge`, `year_or_tag`, `description`, `image_path`, `sort_order`, `is_active`) VALUES
+  (1,'Experts Live India Conference','Conference','2025','Premier technological conclave bringing international Microsoft MVPs, cloud architects, and AI researchers to interact directly with SOET students.','event_experts_live_india.jpg',1,1),
+  (2,'SUPERNOVA & Project Exhibition','Tech Fest & Expo','Flagship Event','Annual engineering hackathon and grand project exhibition where students showcase working IoT prototypes, robotics arms, and AI systems.','event_supernova_group.jpg',2,1),
+  (3,'ZESTOPIA Cultural Fest','Cultural Fest','Zestopia','A vibrant celebration of arts, music, theatrical performances, and cultural diversity fostering student creativity beyond academics.','event_zestopia_cultural.jpg',3,1),
+  (4,'Robotics & Automation Training','Workshop','Live Labs','Intensive hands-on training on ROS (Robot Operating System), kinematics simulation, PLC programming, and drone assembly in advanced robotics labs.','event_robotics_training.jpg',4,1),
+  (5,'Industrial Plant Visit to LIEBHERR','Industrial Visit','On-Site','Regular on-site industrial plant tours to manufacturing leaders like LIEBHERR and Škoda Volkswagen for practical shopfloor insights.','visit_liebherr_industry.jpg',5,1),
+  (6,'NSS Outreach & Sports Championship','Athletics & NSS','Championship','National Service Scheme (NSS) social outreach camps and annual inter-collegiate sports championship on Olympic-grade grounds.','activity_sports_team.jpg',6,1);
+
+-- ========================================================
+-- Table: placement_recruiters
+-- Purpose: Partner recruiters and industry companies displayed on placements pages.
+-- ========================================================
+DROP TABLE IF EXISTS `placement_recruiters`;
+CREATE TABLE `placement_recruiters` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `category` varchar(100) DEFAULT 'Prime Recruiter',
+  `logo_image` varchar(255) DEFAULT NULL,
+  `icon` varchar(50) DEFAULT 'fa-solid fa-briefcase',
+  `color` varchar(30) DEFAULT '#2563eb',
+  `bg_color` varchar(50) DEFAULT 'rgba(37, 99, 235, 0.08)',
+  `sort_order` int(11) DEFAULT 0,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `placement_recruiters` (`id`, `name`, `category`, `logo_image`, `icon`, `color`, `bg_color`, `sort_order`, `is_active`) VALUES
+  (1,'Toyota Tsusho Pvt Ltd','Automotive',NULL,'fa-solid fa-car','#dc2626','rgba(220, 38, 38, 0.08)',1,1),
+  (2,'Persevex','IT & Software',NULL,'fa-solid fa-code','#2563eb','rgba(37, 99, 235, 0.08)',2,1),
+  (3,'Expert Global Solutions','Engineering Services',NULL,'fa-solid fa-gears','#059669','rgba(5, 150, 105, 0.08)',3,1),
+  (4,'LearnFlu','EdTech',NULL,'fa-solid fa-graduation-cap','#d97706','rgba(217, 119, 6, 0.08)',4,1),
+  (5,'Unlox','Cyber Security',NULL,'fa-solid fa-lock-open','#7c3aed','rgba(124, 58, 237, 0.08)',5,1),
+  (6,'Green Rad Ventures','Sustainability & Tech',NULL,'fa-solid fa-leaf','#16a34a','rgba(22, 163, 74, 0.08)',6,1),
+  (7,'Quess Corp Limited','Enterprise Services',NULL,'fa-solid fa-briefcase','#0284c7','rgba(2, 132, 199, 0.08)',7,1),
+  (8,'TATA Consultancy Services (TCS)','IT Multinational',NULL,'fa-solid fa-laptop-code','#1e3a8a','rgba(30, 58, 138, 0.08)',8,1),
+  (9,'IBM','Cloud & AI',NULL,'fa-solid fa-server','#2563eb','rgba(37, 99, 235, 0.08)',9,1),
+  (10,'Tech Mahindra','Telecom & IT',NULL,'fa-solid fa-microchip','#dc2626','rgba(220, 38, 38, 0.08)',10,1),
+  (11,'Deloitte','Consulting',NULL,'fa-solid fa-chart-pie','#059669','rgba(5, 150, 105, 0.08)',11,1),
+  (12,'Cognizant','IT Services',NULL,'fa-solid fa-brain','#0284c7','rgba(2, 132, 199, 0.08)',12,1),
+  (13,'LIEBHERR','Heavy Engineering',NULL,'fa-solid fa-truck-monster','#d97706','rgba(217, 119, 6, 0.08)',13,1),
+  (14,'Infosys','IT & Software',NULL,'fa-solid fa-network-wired','#0284c7','rgba(2, 132, 199, 0.08)',14,1),
+  (15,'Škoda Auto Volkswagen','Automotive OEM',NULL,'fa-solid fa-car-side','#15803d','rgba(21, 128, 61, 0.08)',15,1),
+  (16,'Adobe','Product Software',NULL,'fa-solid fa-cube','#e11d48','rgba(225, 29, 72, 0.08)',16,1),
+  (17,'BOSCH','Automotive & IoT',NULL,'fa-solid fa-gears','#ea580c','rgba(234, 88, 12, 0.08)',17,1),
+  (18,'Atlas Copco','Industrial Machinery',NULL,'fa-solid fa-screwdriver-wrench','#0284c7','rgba(2, 132, 199, 0.08)',18,1),
+  (19,'Wipro','IT & Cloud',NULL,'fa-solid fa-cloud-arrow-up','#7c3aed','rgba(124, 58, 237, 0.08)',19,1),
+  (20,'Reliance Jio','Telecom & 5G',NULL,'fa-solid fa-tower-broadcast','#2563eb','rgba(37, 99, 235, 0.08)',20,1),
+  (21,'IFB Industries','Manufacturing',NULL,'fa-solid fa-bolt','#b91c1c','rgba(185, 28, 28, 0.08)',21,1),
+  (22,'Goodyear','Tyres & Rubber',NULL,'fa-solid fa-circle-notch','#d97706','rgba(217, 119, 6, 0.08)',22,1),
+  (23,'Allied Blenders & Distillers','Manufacturing',NULL,'fa-solid fa-building','#b45309','rgba(180, 83, 9, 0.08)',23,1),
+  (24,'Mahindra','Automotive & Tech',NULL,'fa-solid fa-car','#dc2626','rgba(220, 38, 38, 0.08)',24,1),
+  (25,'Atos Syntel','IT Services',NULL,'fa-solid fa-network-wired','#0284c7','rgba(2, 132, 199, 0.08)',25,1);
 
 SET FOREIGN_KEY_CHECKS=1;
